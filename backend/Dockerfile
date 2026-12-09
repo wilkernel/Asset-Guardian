@@ -1,21 +1,18 @@
-# Use official Node.js LTS image
-FROM node:18-alpine
-
-# Set working directory
+FROM node:20-alpine AS build
+RUN apk add --no-cache openssl
 WORKDIR /app
-
-# Copy package files and install dependencies
 COPY backend/package*.json ./
-RUN npm install
-
-# Copy backend source code
+RUN npm ci
 COPY backend/ .
+RUN npx prisma generate && npm run build
 
-# Generate Prisma client
-RUN npx prisma generate
-
-# Expose backend port
-EXPOSE 4000
-
-# Start the backend server
-CMD ["npm", "run", "start"]
+FROM node:20-alpine
+RUN apk add --no-cache openssl
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000
+COPY --from=build /app/package*.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/dist ./dist
+EXPOSE 3000
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
