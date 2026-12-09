@@ -9,6 +9,8 @@ jobs:
   backend:
     name: Backend (build)
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/crm_manutencao
     defaults:
       run:
         working-directory: backend
