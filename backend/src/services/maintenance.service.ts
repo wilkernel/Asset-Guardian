@@ -1,5 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-import { MaintenanceRecord } from '@prisma/client';
+import { MaintenanceRecord, Prisma, PrismaClient } from '@prisma/client';
 import { AssetService } from './asset.service';
 
 const prisma = new PrismaClient();
@@ -22,7 +21,7 @@ export class MaintenanceService {
     });
   }
 
-  async createMaintenance(data: Omit<MaintenanceRecord, 'id' | 'createdAt' | 'updatedAt'>): Promise<MaintenanceRecord> {
+  async createMaintenance(data: Prisma.MaintenanceRecordUncheckedCreateInput): Promise<MaintenanceRecord> {
     const maintenance = await prisma.maintenanceRecord.create({
       data,
       include: {
@@ -48,7 +47,7 @@ export class MaintenanceService {
     return maintenance;
   }
 
-  async updateMaintenance(id: string, data: Partial<MaintenanceRecord>): Promise<MaintenanceRecord> {
+  async updateMaintenance(id: string, data: Prisma.MaintenanceRecordUncheckedUpdateInput): Promise<MaintenanceRecord> {
     const maintenance = await prisma.maintenanceRecord.update({
       where: { id },
       data,

@@ -1,5 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-import { Asset } from '@prisma/client';
+import { Asset, MaintenanceType, Prisma, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -25,13 +24,13 @@ export class AssetService {
     });
   }
 
-  async createAsset(data: Omit<Asset, 'id' | 'createdAt' | 'updatedAt'>): Promise<Asset> {
+  async createAsset(data: Prisma.AssetUncheckedCreateInput): Promise<Asset> {
     return prisma.asset.create({
       data,
     });
   }
 
-  async updateAsset(id: string, data: Partial<Asset>): Promise<Asset> {
+  async updateAsset(id: string, data: Prisma.AssetUncheckedUpdateInput): Promise<Asset> {
     return prisma.asset.update({
       where: { id },
       data,
@@ -76,7 +75,7 @@ export class AssetService {
       const currentMaintenance = maintenances[i];
       const previousMaintenance = maintenances[i - 1];
 
-      if (currentMaintenance.type === 'corretiva') {
+      if (currentMaintenance.type === MaintenanceType.CORRECTIVE) {
         failureCount++;
         const downtime = new Date(currentMaintenance.date).getTime() - 
                         new Date(previousMaintenance.date).getTime();
